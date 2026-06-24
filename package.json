@@ -17,6 +17,7 @@
     "@types/cors": "^2.8.17",
     "@types/express": "^5.0.6",
     "@types/node": "^26.0.0",
+    "@types/pg-copy-streams": "^1.2.5",
     "tsup": "^8.5.1",
     "tsx": "^4.22.4",
     "typescript": "^6.0.3"
@@ -29,6 +30,7 @@
     "express": "^5.2.1",
     "express-rate-limit": "^8.5.2",
     "express-validator": "^7.3.2",
+    "pg-copy-streams": "^7.0.0",
     "prisma": "^7.8.0",
     "uuid": "^14.0.1"
   }
