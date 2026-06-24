@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Browser</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0d0f12;
+      --surface:   #14171c;
+      --border:    #1f2329;
+      --muted:     #3a3f4a;
+      --text:      #e8eaf0;
+      --subtext:   #7a8090;
+      --accent:    #4f8ef7;
+      --accent-dim:#1e3560;
+      --green:     #3ecf8e;
+      --radius:    8px;
+      --font-mono: 'JetBrains Mono', monospace;
+      --font-sans: 'Inter', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      position: sticky;
+      top: 0;
+      background: var(--bg);
+      z-index: 10;
+    }
+    .logo {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+      letter-spacing: -0.3px;
+    }
+    .logo span { color: var(--accent); }
+    #total-count {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--subtext);
+    }
+
+    /* ── Controls ── */
+    .controls {
+      padding: 20px 32px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+    }
+
+    label {
+      font-size: 12px;
+      color: var(--subtext);
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    select, button {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      outline: none;
+    }
+    select:focus, select:hover { border-color: var(--muted); }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 500;
+      padding: 7px 16px;
+    }
+    .btn-primary:hover { background: #3a7ee8; }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--subtext);
+    }
+    .btn-ghost:hover { color: var(--text); border-color: var(--muted); }
+    .btn-ghost:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    .sep { flex: 1; }
+
+    /* ── Table ── */
+    .table-wrap {
+      padding: 24px 32px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 0 16px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: var(--subtext);
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.1s;
+    }
+    tbody tr:hover { background: var(--surface); }
+    tbody tr:last-child { border-bottom: none; }
+
+    td {
+      padding: 13px 16px;
+      vertical-align: middle;
+    }
+
+    .td-id {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--subtext);
+      max-width: 200px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .td-name { font-weight: 500; color: var(--text); }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      background: var(--accent-dim);
+      color: var(--accent);
+      letter-spacing: 0.2px;
+    }
+
+    .td-price {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--green);
+    }
+
+    .td-date {
+      font-size: 12px;
+      color: var(--subtext);
+      white-space: nowrap;
+    }
+
+    /* ── Pagination ── */
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 32px 32px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .page-info {
+      font-size: 12px;
+      color: var(--subtext);
+      font-family: var(--font-mono);
+    }
+    .page-info strong { color: var(--text); }
+    .page-btns { display: flex; gap: 8px; }
+
+    /* ── States ── */
+    .state-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 80px 32px;
+      color: var(--subtext);
+      font-size: 14px;
+    }
+    .state-box .icon { font-size: 32px; }
+
+    .spinner {
+      width: 20px; height: 20px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    #error-msg {
+      display: none;
+      margin: 16px 32px;
+      padding: 12px 16px;
+      background: #2a1515;
+      border: 1px solid #5c2020;
+      border-radius: var(--radius);
+      color: #f87171;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">product<span>/</span>browser</div>
+  <div id="total-count">—</div>
+</header>
+
+<div class="controls">
+  <label for="category-select">Category</label>
+  <select id="category-select">
+    <option value="">All categories</option>
+    <option>Electronics</option>
+    <option>Clothing</option>
+    <option>Books</option>
+    <option>Home</option>
+    <option>Sports</option>
+    <option>Food</option>
+    <option>Toys</option>
+    <option>Beauty</option>
+    <option>Furniture</option>
+    <option>Accessories</option>
+  </select>
+
+  <label for="limit-select">Per page</label>
+  <select id="limit-select">
+    <option value="20">20</option>
+    <option value="50" selected>50</option>
+    <option value="100">100</option>
+  </select>
+
+  <div class="sep"></div>
+  <button class="btn-ghost" id="reset-btn">Reset</button>
+</div>
+
+<div id="error-msg"></div>
+
+<div class="table-wrap" id="table-wrap">
+  <div class="state-box"><div class="spinner"></div><div>Loading products…</div></div>
+</div>
+
+<div class="pagination" id="pagination" style="display:none">
+  <div class="page-info" id="page-info"></div>
+  <div class="page-btns">
+    <button class="btn-ghost" id="prev-btn" disabled>← Previous</button>
+    <button class="btn-primary" id="next-btn" disabled>Next →</button>
+  </div>
+</div>
+
+<script>
+  // ── Config ──────────────────────────────────────────────────────
+  // Replace with your deployed backend URL when hosting
+  const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+    ? 'http://localhost:3000'
+    : window.location.origin;
+
+  // ── State ────────────────────────────────────────────────────────
+  const cursorHistory = []; // stack of cursors for back navigation
+  let currentCursor = null;
+  let currentCategory = '';
+  let currentLimit = 50;
+  let totalSeen = 0;
+  let currentPage = 1;
+
+  // ── Elements ─────────────────────────────────────────────────────
+  const tableWrap     = document.getElementById('table-wrap');
+  const pagination    = document.getElementById('pagination');
+  const pageInfo      = document.getElementById('page-info');
+  const prevBtn       = document.getElementById('prev-btn');
+  const nextBtn       = document.getElementById('next-btn');
+  const categorySelect = document.getElementById('category-select');
+  const limitSelect   = document.getElementById('limit-select');
+  const resetBtn      = document.getElementById('reset-btn');
+  const totalCount    = document.getElementById('total-count');
+  const errorMsg      = document.getElementById('error-msg');
+
+  // ── Fetch ─────────────────────────────────────────────────────────
+  async function fetchProducts(cursor = null) {
+    showError('');
+    tableWrap.innerHTML = '<div class="state-box"><div class="spinner"></div><div>Loading…</div></div>';
+    nextBtn.disabled = true;
+    prevBtn.disabled = true;
+
+    const params = new URLSearchParams({ limit: currentLimit });
+    if (currentCategory) params.set('category', currentCategory);
+    if (cursor) params.set('cursor', cursor);
+
+    try {
+      const res = await fetch(`${API_BASE}/api/products?${params}`);
+      const json = await res.json();
+
+      if (!res.ok) {
+        throw new Error(json.message || `HTTP ${res.status}`);
+      }
+
+      render(json);
+    } catch (err) {
+      tableWrap.innerHTML = '<div class="state-box"><div class="icon">⚠️</div><div>Failed to load products.</div></div>';
+      showError(err.message);
+      pagination.style.display = 'none';
+    }
+  }
+
+  // ── Render ────────────────────────────────────────────────────────
+  function render(json) {
+    const { data, hasMore, nextCursor } = json;
+
+    if (!data || data.length === 0) {
+      tableWrap.innerHTML = '<div class="state-box"><div class="icon">📭</div><div>No products found.</div></div>';
+      pagination.style.display = 'none';
+      totalCount.textContent = '0 products';
+      return;
+    }
+
+    const start = (currentPage - 1) * currentLimit + 1;
+    const end = start + data.length - 1;
+
+    tableWrap.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Created</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${data.map(p => `
+            <tr>
+              <td class="td-id" title="${p.id}">${p.id}</td>
+              <td class="td-name">${escHtml(p.name)}</td>
+              <td><span class="badge">${p.category}</span></td>
+              <td class="td-price">$${parseFloat(p.price).toFixed(2)}</td>
+              <td class="td-date">${formatDate(p.createdAt)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>`;
+
+    pagination.style.display = 'flex';
+    pageInfo.innerHTML = `Showing <strong>${start}–${end}</strong> · Page <strong>${currentPage}</strong>`;
+    totalCount.textContent = `${data.length} on this page`;
+
+    nextBtn.disabled = !hasMore;
+    prevBtn.disabled = cursorHistory.length === 0;
+
+    // Store next cursor for the "next" button
+    nextBtn.onclick = () => {
+      if (!hasMore) return;
+      cursorHistory.push(currentCursor);
+      currentCursor = nextCursor;
+      currentPage++;
+      fetchProducts(currentCursor);
+    };
+
+    prevBtn.onclick = () => {
+      if (cursorHistory.length === 0) return;
+      currentCursor = cursorHistory.pop();
+      currentPage--;
+      fetchProducts(currentCursor);
+    };
+  }
+
+  // ── Helpers ───────────────────────────────────────────────────────
+  function escHtml(str) {
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function formatDate(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+      + ' ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function showError(msg) {
+    errorMsg.textContent = msg;
+    errorMsg.style.display = msg ? 'block' : 'none';
+  }
+
+  function reset() {
+    cursorHistory.length = 0;
+    currentCursor = null;
+    currentPage = 1;
+    currentCategory = categorySelect.value;
+    currentLimit = parseInt(limitSelect.value);
+    fetchProducts(null);
+  }
+
+  // ── Events ────────────────────────────────────────────────────────
+  categorySelect.addEventListener('change', reset);
+  limitSelect.addEventListener('change', reset);
+  resetBtn.addEventListener('click', () => {
+    categorySelect.value = '';
+    limitSelect.value = '50';
+    reset();
+  });
+
+  // ── Boot ──────────────────────────────────────────────────────────
+  fetchProducts(null);
+</script>
+</body>
+</html>
